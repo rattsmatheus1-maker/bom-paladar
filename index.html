@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Bom Paladar</title>
+  <style>
+    :root { --red:#c1121f; --yellow:#ffd23f; --green:#08783d; --ink:#171717; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; font-family:Arial,sans-serif; color:var(--ink); background:#fafafa; }
+    button, input, select, textarea { font:inherit; }
+    button { cursor:pointer; }
+    .top { position:sticky; top:0; z:20; background:var(--red); color:white; }
+    .top-inner { max-width:1100px; margin:auto; min-height:68px; padding:10px 16px; display:flex; align-items:center; justify-content:space-between; }
+    .brand { display:flex; align-items:center; gap:10px; color:white; text-decoration:none; font-weight:900; font-size:23px; }
+    .brand-mark { width:42px; height:42px; border-radius:50%; background:var(--yellow); display:grid; place-items:center; font-size:21px; }
+    nav { display:flex; gap:4px; }
+    nav button { border:0; background:transparent; color:white; padding:10px 12px; border-radius:8px; font-weight:700; }
+    nav button.active { background:rgba(0,0,0,.16); color:var(--yellow); }
+    main { max-width:1100px; margin:auto; padding:18px 16px 110px; }
+    .hero { min-height:330px; border-radius:24px; overflow:hidden; color:white; display:flex; align-items:end; background:linear-gradient(120deg,#6a040f 0%,#c1121f 58%,#e85d04 58%,#ffd23f 100%); }
+    .hero-copy { max-width:650px; padding:38px; }
+    .hero h1 { margin:0 0 12px; font-size:46px; line-height:1.05; }
+    .hero p { font-size:18px; margin:0 0 20px; }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; }
+    .primary, .secondary { border:0; border-radius:12px; min-height:46px; padding:12px 18px; font-weight:800; }
+    .primary { background:var(--red); color:white; }
+    .secondary { background:var(--yellow); color:#171717; }
+    h2 { margin:28px 0 14px; font-size:28px; }
+    .filters { display:flex; gap:8px; overflow:auto; padding:2px 0 8px; }
+    .filter { flex:none; border:1px solid #ddd; border-radius:999px; background:white; padding:9px 14px; font-weight:700; }
+    .filter.active { background:var(--red); color:white; border-color:var(--red); }
+    .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+    .card { background:white; border:1px solid #eee; border-radius:16px; overflow:hidden; box-shadow:0 5px 16px #00000012; }
+    .food { height:130px; background:linear-gradient(135deg,#ffe8a3,#ffd23f); display:grid; place-items:center; font-size:52px; }
+    .card-body { min-height:170px; padding:14px; display:flex; flex-direction:column; }
+    .card h3 { margin:0 0 6px; font-size:17px; }
+    .description { margin:0 0 12px; color:#666; font-size:14px; flex:1; }
+    .card-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .price { color:var(--red); font-size:20px; font-weight:900; }
+    .add { border:0; border-radius:10px; background:var(--red); color:white; min-height:42px; padding:8px 12px; font-weight:800; }
+    .cart-bar { position:fixed; z:30; left:50%; bottom:18px; transform:translateX(-50%); width:min(520px,calc(100% - 24px)); border:0; border-radius:14px; background:var(--green); color:white; min-height:56px; padding:12px 18px; display:flex; justify-content:space-between; font-weight:800; box-shadow:0 10px 30px #0003; }
+    .checkout { display:grid; grid-template-columns:minmax(280px,1fr) minmax(280px,.8fr); gap:18px; }
+    .panel { background:white; border:1px solid #e5e5e5; border-radius:16px; padding:18px; }
+    .cart-row { display:flex; align-items:center; gap:10px; border-bottom:1px solid #eee; padding:11px 0; }
+    .cart-row:last-child { border-bottom:0; }
+    .qty { border:0; width:36px; height:36px; border-radius:10px; background:var(--red); color:white; font-weight:900; }
+    .cart-name { flex:1; }
+    label { display:block; margin-bottom:12px; font-size:14px; font-weight:800; }
+    input, select, textarea { width:100%; margin-top:6px; border:1px solid #bbb; border-radius:10px; padding:11px; background:white; }
+    textarea { min-height:84px; resize:vertical; }
+    .whatsapp { width:100%; border:0; border-radius:12px; background:var(--green); color:white; min-height:50px; font-weight:900; font-size:16px; }
+    .whatsapp:disabled { background:#777; cursor:not-allowed; }
+    .empty { color:#777; padding18px 0; }
+    .toast { position:fixed; z:40; left:50%; bottom:90px; transform:translateX(-50%); background:#171717; color:white; border-radius:999px; padding:12px 18px; opacity:0; pointer-events:none; transition:.2s; }
+    .toast.show { opacity:1; }
+    @media(max-width:800px) {
+      .top-inner { align-items:flex-start; min-height:62px; }
+      nav { position:fixed; z25; bottom0; left0; right0; background:#171717; justify-content:space-around; padding:6px 4px env(safe-area-inset-bottom); }
+      nav button { padding:10px 7px; font-size:13px; }
+      main { padding:12px 12px 105px; }
+      .hero { min-height:280px; }
+      .hero-copy { padding:22px; }
+      .hero h1 { font-size:34px; }
+      .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .checkout { grid-template-columns:1fr; }
+      .cart-bar { bottom:70px; }
+      .toast { bottom:130px; }
+    }
+    @media(max-width:460px) {
+      .grid { grid-template-columns:1fr; }
+      .card { display:flex; }
+      .food { width:120px; height:auto; flex:none; }
+      .card-body { min-height:155px; flex:1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#" id="brand"><span class="brand-mark">🍽️</span> Bom Paladar</a>
+      <nav id="nav"></nav>
+    </div>
+  </header>
+  <main id="main"></main>
+  <button class="cart-bar" id="cartBar" hidden>
+    <span id="cartCount">Ver pedido (0)</span>
+    <span id="cartTotal">R$ 0,00</span>
+  </button>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const money = value => Number(value).toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+    const products = [
+      ["Café da manhã","Café","Café passado na hora","3","☕"],["Café da manhã","Leite","Leite quente ou gelado","3","🥛"],
+      ["Café da manhã","Sucos","Sucos naturais","6","🧃"],["Café da manhã","Pães","Pães frescos","2","🥖"],
+      ["Café da manhã","Bolos","Bolo caseiro","5","🍰"],["Café da manhã","Cuscuz","Cuscuz com acompanhamentos","7","🌽"],
+      ["Café da manhã","Tapiocas","Tapiocas feitas na hora","8","🫓"],["Café da manhã","Outras opções","Opções diversas","10","🍳"],
+      ["Self-service","Arroz","Arroz branco","5","🍚"],["Self-service","Feijão","Feijão caseiro","5","🫘"],
+      ["Self-service","Carnes","Carnes do dia","10","🥩"],["Self-service","Frango","Frango preparado no dia","9","🍗"],
+      ["Self-service","Macarrão","Macarrão da casa","6","🍝"],["Self-service","Saladas","Saladas frescas","6","🥗"],
+      ["Self-service","Legumes","Legumes cozidos","5","🥕"],["Refeições","Pratos feitos","Prato completo","18","🍽️"],
+      ["Refeições","Marmitas","Marmita pronta","16","🍱"],["Refeições","Refeições do dia","Opção especial do dia","20","🍲"]
+    ].map((p,i) => ({id:i, group:p[0], category:p[1], name:p[1], description:p[2], price:Number(p[3]), emoji:p[4]}));
+
+    let page = "Início";
+    let selectedGroup = "Café da manhã";
+    let cart = JSON.parse(localStorage.getItem("bomPaladarCart") || "{}");
+    const state = { name:"", phone:"", address:"", payment:"Pix", mode:"Entrega", neighborhood:"Centro", notes:"" };
+    const main = document.getElementById("main");
+    const nav = document.getElementById("nav");
+    const cartBar = document.getElementById("cartBar");
+
+    function countCart() { return Object.values(cart).reduce((a,b) => a + b, 0); }
+    function subtotal() { return products.reduce((sum,p) => sum + (cart[p.id] || 0) * p.price, 0); }
+    function saveCart() { localStorage.setItem("bomPaladarCart", JSON.stringify(cart)); }
+
+    function toast(text) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function add(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      saveCart();
+      updateCartBar();
+      toast("Adicionado ao pedido");
+    }
+
+    function updateQty(id, delta) {
+      cart[id] = Math.max(0, (cart[id] || 0) + delta);
+      if (!cart[id]) delete cart[id];
+      saveCart();
+      updateCartBar();
+      if (page === "Pedido") render();
+    }
+
+    function updateCartBar() {
+      const count = countCart();
+      cartBar.hidden = count === 0 || page === "Pedido";
+      document.getElementById("cartCount").textContent = `Ver pedido (${count})`;
+      document.getElementById("cartTotal").textContent = money(subtotal());
+    }
+
+    function card(p) {
+      return `<article class="card">
+        <div class="food">${p.emoji}</div>
+        <div class="card-body">
+          <h3>${p.name}</h3>
+          <p class="description">${p.description}</p>
+          <div class="card-foot"><span class="price">${money(p.price)}</span><button class="add" data-add="${p.id}">Adicionar</button></div>
+        </div>
+      </article>`;
+    }
+
+    function renderNav() {
+      const items = ["Início","Cardápio","Pedido"];
+      nav.innerHTML = items.map(name => `<button class="${page===name?"active":""}" data-page="${name}">${name}${name==="Pedido"&&countCart()?` (${countCart()})`: ""}</button>`).join("");
+    }
+
+    function renderHome() {
+      const featured = products.filter(p => p.group === "Café da manhã").slice(0,4);
+      main.innerHTML = `<section class="hero">
+        <div class="hero-copy">
+          <h1>Bom Paladar: sabor e qualidade em cada refeição!</h1>
+          <p>Café da manhã, self-service e refeições em Juazeiro do Norte.</p>
+          <div class="actions">
+            <button class="secondary" data-go-card>Ver cardápio</button>
+            <button class="primary" data-go-order>Pedir pelo WhatsApp</button>
+          </div>
+        </div>
+      </section>
+      <h2>Destaques</h2>
+      <div class="grid">${featured.map(card).join("")}</div>
+      <h2>Contato e localização</h2>
+      <div class="panel"><p><b>Endereço:</b> Juazeiro do Norte – CE</p><p><b>Horário:</b> A confirmar</p><p><b>WhatsApp:</b> Número a confirmar</p></div>`;
+    }
+
+    function renderMenu() {
+      const groups = ["Café da manhã","Self-service","Refeições"];
+      const list = products.filter(p => p.group === selectedGroup);
+      main.innerHTML = `<h2>Cardápio</h2>
+        <div class="filters">${groups.map(g => `<button class="filter ${selectedGroup===g?"active":""}" data-group="${g}">${g}</button>`).join("")}</div>
+        <div class="grid">${list.map(card).join("")}</div>`;
+    }
+
+    function renderOrder() {
+      const ids = Object.keys(cart).map(Number).filter(id => cart[id] > 0);
+      const delivery = state.mode === "Entrega";
+      const fee = delivery && ids.length ? (state.neighborhood === "Centro" ? 5 : 8) : 0;
+      const total = subtotal() + fee;
+      const ready = ids.length && state.name.trim() && state.phone.trim() && (!delivery || state.address.trim());
+      const rows = ids.map(id => {
+        const p = products.find(x => x.id === id);
+        return `<div class="cart-row">
+          <button class="qty" data-minus="${id}" aria-label="Diminuir">−</button>
+          <span class="cart-name"><b>${p.name}</b><br>${cart[id]} × ${money(p.price)}</span>
+          <b>${money(cart[id] * p.price)}</b>
+          <button class="qty" data-plus="${id}" aria-label="Aumentar">+</button>
+        </div>`;
+      }).join("");
+      const lines = [
+        "*Pedido – Bom Paladar*", "",
+        ...ids.map(id => { const p = products.find(x => x.id === id); return `${cart[id]}x ${p.name} – ${money(cart[id] * p.price)}`; }),
+        "", `Subtotal: ${money(subtotal())}`, `Taxa de entrega: ${money(fee)}`, `*Total: ${money(total)}*`,
+        "", `Cliente: ${state.name}`, `Telefone: ${state.phone}`,
+        delivery ? `Entrega: ${state.address} (${state.neighborhood})` : "Retirada no local",
+        `Pagamento: ${state.payment}`, `Observações: ${state.notes || "—"}`
+      ];
+      const text = encodeURIComponent(lines.join("\n"));
+      main.innerHTML = `<h2>Seu pedido</h2>
+        <div class="checkout">
+          <section class="panel">
+            ${ids.length ? rows : `<p class="empty">Seu carrinho está vazio. Use o cardápio para adicionar itens.</p>`}
+            <p><b>Subtotal:</b> ${money(subtotal())}<br><b>Entrega:</b> ${money(fee)}<br><b>Total:</b> ${money(total)}</p>
+          </section>
+          <section class="panel">
+            <label>Nome<input id="name" value="${state.name}"></label>
+            <label>Telefone<input id="phone" value="${state.phone}" inputmode="tel"></label>
+            <label>Tipo de pedido
+              <select id="mode"><option ${state.mode==="Entrega"?"selected":""}>Entrega</option><option ${state.mode==="Retirada"?"selected":""}>Retirada</option></select>
+            </label>
+            ${delivery ? `<label>Endereço<input id="address" value="${state.address}"></label>
+              <label>Bairro<select id="neighborhood"><option ${state.neighborhood==="Centro"?"selected":""}>Centro</option><option ${state.neighborhood==="Outros"?"selected":""}>Outros bairros</option></select></label>` : ""}
+            <label>Pagamento
+              <select id="payment"><option ${state.payment==="Pix"?"selected":""}>Pix</option><option ${state.payment==="Dinheiro"?"selected":""}>Dinheiro</option><option ${state.payment==="Cartão"?"selected":""}>Cartão</option></select>
+            </label>
+            <label>Observações<textarea id="notes">${state.notes}</textarea></label>
+            ${ready ? `<a class="whatsapp" style="display:grid;place-items:center;text-decoration:none" href="https://wa.me/?text=${text}" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>` : `<button class="whatsapp" disabled>Preencha os dados para enviar</button>`}
+          </section>
+        </div>`;
+    }
+
+    function render() {
+      renderNav();
+      if (page === "Início") renderHome();
+      if (page === "Cardápio") renderMenu();
+      if (page === "Pedido") renderOrder();
+      updateCartBar();
+    }
+
+    document.addEventListener("click", event => {
+      const addButton = event.target.closest("[data-add]");
+      if (addButton) add(Number(addButton.dataset.add));
+      const pageButton = event.target.closest("[data-page]");
+      if (pageButton) { page = pageButton.dataset.page; render(); scrollTo(0,0); }
+      const groupButton = event.target.closest("[data-group]");
+      if (groupButton) { selectedGroup = groupButton.dataset.group; renderMenu(); }
+      if (event.target.closest("[data-go-card]")) { page = "Cardápio"; render(); scrollTo(0,0); }
+      if (event.target.closest("[data-go-order]")) { page = countCart() ? "Pedido" : "Cardápio"; render(); scrollTo(0,0); }
+      if (event.target.closest("#brand")) { event.preventDefault(); page = "Início"; render(); scrollTo(0,0); }
+      const minus = event.target.closest("[data-minus]");
+      if (minus) updateQty(Number(minus.dataset.minus), -1);
+      const plus = event.target.closest("[data-plus]");
+      if (plus) updateQty(Number(plus.dataset.plus), 1);
+    });
+
+    document.addEventListener("input", event => {
+      if (event.target.id === "name") state.name = event.target.value;
+      if (event.target.id === "phone") state.phone = event.target.value;
+      if (event.target.id === "address") state.address = event.target.value;
+      if (event.target.id === "notes") state.notes = event.target.value;
+    });
+
+    document.addEventListener("change", event => {
+      if (event.target.id === "mode") { state.mode = event.target.value; renderOrder(); }
+      if (event.target.id === "payment") state.payment = event.target.value;
+      if (event.target.id === "neighborhood") { state.neighborhood = event.target.value; renderOrder(); }
+      if (["name","phone","address","notes"].includes(event.target.id)) renderOrder();
+    });
+
+    cartBar.addEventListener("click", () => { page = "Pedido"; render(); scrollTo(0,0); });
+    render();
+  </script>
+</body>
+</html>
