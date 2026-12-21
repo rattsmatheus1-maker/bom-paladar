@@ -176,7 +176,7 @@
       <h2>Destaques</h2>
       <div class="grid">${featured.map(card).join("")}</div>
       <h2>Contato e localização</h2>
-      <div class="panel"><p><b>Endereço:</b> Juazeiro do Norte – CE</p><p><b>Horário:</b> A confirmar</p><p><b>WhatsApp:</b> Número a confirmar</p></div>`;
+      <div class="panel"><p><b>Endereço:</b> Juazeiro do Norte – CE</p><p><b>Horário:</b> A confirmar</p><p><b>WhatsApp:</b> (88) 99753-8890</p></div>`;
     }
 
     function renderMenu() {
@@ -229,7 +229,7 @@
               <select id="payment"><option ${state.payment==="Pix"?"selected":""}>Pix</option><option ${state.payment==="Dinheiro"?"selected":""}>Dinheiro</option><option ${state.payment==="Cartão"?"selected":""}>Cartão</option></select>
             </label>
             <label>Observações<textarea id="notes">${state.notes}</textarea></label>
-            ${ready ? `<a class="whatsapp" style="display:grid;place-items:center;text-decoration:none" href="https://wa.me/?text=${text}" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>` : `<button class="whatsapp" disabled>Preencha os dados para enviar</button>`}
+            ${ready ? `<a class="whatsapp" style="display:grid;place-items:center;text-decoration:none" href="https://wa.me/5588997538890?text=${text}" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>` : `<button class="whatsapp" disabled>Preencha os dados para enviar</button>`}
           </section>
         </div>`;
     }
